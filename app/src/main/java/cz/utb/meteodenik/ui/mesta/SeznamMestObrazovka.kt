@@ -13,14 +13,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import cz.utb.meteodenik.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SeznamMestObrazovka(
     onMestoKliknuto: (Int) -> Unit,
-    viewModel: MestaViewModel = viewModel()
+    viewModel: MestaViewModel = hiltViewModel()
 ) {
     val stav by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -43,6 +43,9 @@ fun SeznamMestObrazovka(
         SeznamMestObsah(
             stav = stav,
             onZkusitZnovu = { viewModel.obnov(vynutit = true) },
+            onNazevZmenen = viewModel::zmenNazevNovehoMesta,
+            onPridat = viewModel::pridejMesto,
+            onSmazat = viewModel::smazMesto,
             onMestoKliknuto = { id ->
                 viewModel.vyberMesto(id)
                 onMestoKliknuto(id)

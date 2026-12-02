@@ -9,6 +9,7 @@
     <string name="mesto_avatar_popis">Značka města</string>
     <string name="mesto_duplikat">Toto město už v seznamu máte.</string>
     <string name="mesto_smazat_popis">Smazat město %1$s</string>
+    <string name="mesto_nenalezeno_hledanim">Město s tímto názvem se nepodařilo najít.</string>
     <string name="mesto_smazat">Smazat</string>
     <string name="detail_zpet">Zpět</string>
     <string name="detail_nenalezeno">Město se nepodařilo najít.</string>

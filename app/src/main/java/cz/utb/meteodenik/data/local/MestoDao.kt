@@ -1,0 +1,25 @@
+package cz.utb.meteodenik.data.local
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface MestoDao {
+
+    @Query("SELECT * FROM mesta ORDER BY id")
+    fun sledujVse(): Flow<List<MestoEntity>>
+
+    @Query("SELECT * FROM mesta WHERE id = :id")
+    suspend fun podleId(id: Int): MestoEntity?
+
+    /** Vrací id nového řádku, nebo -1, když město se stejným názvem už existuje. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun vloz(mesto: MestoEntity): Long
+
+    @Delete
+    suspend fun smaz(mesto: MestoEntity)
+}
