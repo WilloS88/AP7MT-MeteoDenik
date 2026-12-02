@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,7 +37,8 @@ import java.time.LocalDateTime
 fun MestoKarta(
     radek: MestoSPocasim,
     modifier: Modifier = Modifier,
-    vybrane: Boolean = false
+    vybrane: Boolean = false,
+    onSmazat: (() -> Unit)? = null
 ) {
     val mesto = radek.mesto
     val pocasi = radek.pocasi
@@ -87,6 +89,16 @@ fun MestoKarta(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+
+            if (onSmazat != null) {
+                val popisSmazani = stringResource(R.string.mesto_smazat_popis, mesto.nazev)
+                TextButton(
+                    onClick = onSmazat,
+                    modifier = Modifier.semantics { contentDescription = popisSmazani }
+                ) {
+                    Text(stringResource(R.string.mesto_smazat))
+                }
+            }
         }
     }
 }
@@ -106,7 +118,8 @@ private fun MestoKartaPreview() {
     MeteoDenikTheme {
         Column(modifier = Modifier.padding(16.dp)) {
             MestoKarta(
-                radek = MestoSPocasim(Mesto(1, "Zlín", 49.2265, 17.6683), ukazkoveMereni)
+                radek = MestoSPocasim(Mesto(1, "Zlín", 49.2265, 17.6683), ukazkoveMereni),
+                onSmazat = {}
             )
             Spacer(modifier = Modifier.size(8.dp))
             MestoKarta(

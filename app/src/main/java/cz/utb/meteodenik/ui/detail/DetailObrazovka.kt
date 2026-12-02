@@ -17,8 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.data.DuvodSelhani
 import cz.utb.meteodenik.model.Mesto
@@ -34,7 +34,7 @@ import java.time.format.FormatStyle
 @Composable
 fun DetailObrazovka(
     onZpet: () -> Unit,
-    viewModel: DetailViewModel = viewModel()
+    viewModel: DetailViewModel = hiltViewModel()
 ) {
     val stav by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -60,10 +60,12 @@ private fun DetailObsah(
             Column(modifier = Modifier.padding(16.dp)) {
                 val mesto = stav.mesto
                 if (mesto == null) {
-                    Text(
-                        text = stringResource(R.string.detail_nenalezeno),
-                        style = MaterialTheme.typography.headlineSmall
-                    )
+                    if (stav.mestoNacteno) {
+                        Text(
+                            text = stringResource(R.string.detail_nenalezeno),
+                            style = MaterialTheme.typography.headlineSmall
+                        )
+                    }
                 } else {
                     Text(text = mesto.nazev, style = MaterialTheme.typography.headlineMedium)
                     val pocasi = stav.pocasi
@@ -135,7 +137,7 @@ private val ukazkoveMereni = MeteoZaznam(
 private fun DetailHotovoPreview() {
     MeteoDenikTheme {
         DetailObsah(
-            stav = DetailUiState(mesto = ukazkoveMesto, pocasi = ukazkoveMereni),
+            stav = DetailUiState(mesto = ukazkoveMesto, mestoNacteno = true, pocasi = ukazkoveMereni),
             onZkusitZnovu = {},
             onZpet = {}
         )
@@ -147,7 +149,11 @@ private fun DetailHotovoPreview() {
 private fun DetailChybaPreview() {
     MeteoDenikTheme {
         DetailObsah(
-            stav = DetailUiState(mesto = ukazkoveMesto, chyba = DuvodSelhani.BEZ_PRIPOJENI),
+            stav = DetailUiState(
+                mesto = ukazkoveMesto,
+                mestoNacteno = true,
+                chyba = DuvodSelhani.BEZ_PRIPOJENI
+            ),
             onZkusitZnovu = {},
             onZpet = {}
         )
@@ -158,6 +164,6 @@ private fun DetailChybaPreview() {
 @Composable
 private fun DetailNenalezenoPreview() {
     MeteoDenikTheme {
-        DetailObsah(stav = DetailUiState(), onZkusitZnovu = {}, onZpet = {})
+        DetailObsah(stav = DetailUiState(mestoNacteno = true), onZkusitZnovu = {}, onZpet = {})
     }
 }

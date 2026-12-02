@@ -9,6 +9,7 @@
     <string name="mesto_avatar_popis">City badge</string>
     <string name="mesto_duplikat">This city is already in your list.</string>
     <string name="mesto_smazat_popis">Delete city %1$s</string>
+    <string name="mesto_nenalezeno_hledanim">No city with this name was found.</string>
     <string name="mesto_smazat">Delete</string>
     <string name="detail_zpet">Back</string>
     <string name="detail_nenalezeno">The city could not be found.</string>
