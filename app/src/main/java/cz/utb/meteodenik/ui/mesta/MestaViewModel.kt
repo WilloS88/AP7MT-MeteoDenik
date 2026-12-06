@@ -8,13 +8,11 @@ import cz.utb.meteodenik.data.DuvodSelhani
 import cz.utb.meteodenik.data.MeteoRepository
 import cz.utb.meteodenik.data.VysledekSite
 import cz.utb.meteodenik.model.Mesto
-import cz.utb.meteodenik.model.MeteoZaznam
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -28,8 +26,8 @@ class MestaViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    /** Stav, který nepochází z databáze: síť, výběr a formulář pro přidání. */
-    private data class Ovladani(
+    /** Stav akcí, který v databázi není: obnova, výběr a formulář pro přidání. */
+    private data class StavAkci(
         val vybraneMestoId: Int? = null,
         val nacitaSe: Boolean = false,
         val chyba: DuvodSelhani? = null,
@@ -38,25 +36,24 @@ class MestaViewModel @Inject constructor(
         val zpravaPridani: ZpravaPridani? = null
     )
 
-    private val pocasi = MutableStateFlow<Map<Int, MeteoZaznam>>(emptyMap())
-    private val ovladani = MutableStateFlow(
-        Ovladani(vybraneMestoId = savedStateHandle.get<Int>(KLIC_VYBRANE_MESTO))
+    private val stavAkci = MutableStateFlow(
+        StavAkci(vybraneMestoId = savedStateHandle.get<Int>(KLIC_VYBRANE_MESTO))
     )
 
+    /** Data jdou jen z databáze; síť je do ní pouze zapisuje přes obnov(). */
     val uiState: StateFlow<MestaUiState> = combine(
         repository.sledujMesta(),
-        pocasi,
-        ovladani
-    ) { mesta, pocasiPodleId, o ->
+        stavAkci
+    ) { mesta, akce ->
         MestaUiState(
-            mesta = mesta.map { mesto -> MestoSPocasim(mesto, pocasiPodleId[mesto.id]) },
+            mesta = mesta,
             mestaNactena = true,
-            vybraneMestoId = o.vybraneMestoId,
-            nacitaSe = o.nacitaSe,
-            chyba = o.chyba,
-            nazevNovehoMesta = o.nazevNovehoMesta,
-            pridavaSe = o.pridavaSe,
-            zpravaPridani = o.zpravaPridani
+            vybraneMestoId = akce.vybraneMestoId,
+            nacitaSe = akce.nacitaSe,
+            chyba = akce.chyba,
+            nazevNovehoMesta = akce.nazevNovehoMesta,
+            pridavaSe = akce.pridavaSe,
+            zpravaPridani = akce.zpravaPridani
         )
     }.stateIn(
         scope = viewModelScope,
@@ -65,52 +62,56 @@ class MestaViewModel @Inject constructor(
     )
 
     init {
-        // Každá změna tabulky (i nově přidané město) přijde sem sama.
-        // Počasí dotáhneme jen městům, která ho ještě nemají.
-        viewModelScope.launch {
-            repository.sledujMesta().collect { mesta ->
-                nactiPocasi(mesta.filter { mesto -> mesto.id !in pocasi.value }, vynutit = false)
-            }
-        }
+        obnov()
     }
 
     fun vyberMesto(id: Int) {
         savedStateHandle[KLIC_VYBRANE_MESTO] = id
-        ovladani.update { it.copy(vybraneMestoId = id) }
+        stavAkci.update { it.copy(vybraneMestoId = id) }
     }
 
-    fun obnov(vynutit: Boolean = false) {
+    fun obnov() {
+        if (stavAkci.value.nacitaSe) return
         viewModelScope.launch {
-            nactiPocasi(repository.sledujMesta().first(), vynutit)
+            stavAkci.update { it.copy(nacitaSe = true, chyba = null) }
+            val chyba = repository.obnovPocasiVsech()
+            stavAkci.update { it.copy(nacitaSe = false, chyba = chyba) }
         }
     }
 
     fun zmenNazevNovehoMesta(nazev: String) {
-        ovladani.update { it.copy(nazevNovehoMesta = nazev, zpravaPridani = null) }
+        stavAkci.update { it.copy(nazevNovehoMesta = nazev, zpravaPridani = null) }
     }
 
     fun pridejMesto() {
-        val dotaz = ovladani.value.nazevNovehoMesta.trim()
-        if (dotaz.isEmpty() || ovladani.value.pridavaSe) return
+        val dotaz = stavAkci.value.nazevNovehoMesta.trim()
+        if (dotaz.isEmpty() || stavAkci.value.pridavaSe) return
         viewModelScope.launch {
-            ovladani.update { it.copy(pridavaSe = true, zpravaPridani = null) }
+            stavAkci.update { it.copy(pridavaSe = true, zpravaPridani = null) }
+            var noveId: Int? = null
             val zprava = when (val vysledek = repository.najdiMesta(dotaz)) {
                 is VysledekSite.Selhani -> ZpravaPridani.ChybaSite(vysledek.duvod)
                 is VysledekSite.Uspech -> {
                     val nalezene = vysledek.data.firstOrNull()
-                    when {
-                        nalezene == null -> ZpravaPridani.Nenalezeno
-                        repository.pridejMesto(nalezene) -> null
-                        else -> ZpravaPridani.Duplikat
+                    if (nalezene == null) {
+                        ZpravaPridani.Nenalezeno
+                    } else {
+                        noveId = repository.pridejMesto(nalezene)
+                        if (noveId == null) ZpravaPridani.Duplikat else null
                     }
                 }
             }
-            ovladani.update {
+            stavAkci.update {
                 it.copy(
                     pridavaSe = false,
                     zpravaPridani = zprava,
                     nazevNovehoMesta = if (zprava == null) "" else it.nazevNovehoMesta
                 )
+            }
+            // Město je v seznamu hned; počasí se do databáze dopíše, jakmile ho stáhneme.
+            noveId?.let { id ->
+                val chyba = repository.obnovPocasiMesta(id)
+                if (chyba != null) stavAkci.update { it.copy(chyba = chyba) }
             }
         }
     }
@@ -118,28 +119,10 @@ class MestaViewModel @Inject constructor(
     fun smazMesto(mesto: Mesto) {
         viewModelScope.launch {
             repository.smazMesto(mesto)
-            pocasi.update { it - mesto.id }
-            if (ovladani.value.vybraneMestoId == mesto.id) {
+            if (stavAkci.value.vybraneMestoId == mesto.id) {
                 savedStateHandle.remove<Int>(KLIC_VYBRANE_MESTO)
-                ovladani.update { it.copy(vybraneMestoId = null) }
+                stavAkci.update { it.copy(vybraneMestoId = null) }
             }
-        }
-    }
-
-    private suspend fun nactiPocasi(mesta: List<Mesto>, vynutit: Boolean) {
-        if (mesta.isEmpty()) return
-        ovladani.update { it.copy(nacitaSe = true, chyba = null) }
-        try {
-            var prvniChyba: DuvodSelhani? = null
-            for (mesto in mesta) {
-                when (val vysledek = repository.aktualniPocasi(mesto, vynutit)) {
-                    is VysledekSite.Uspech -> pocasi.update { it + (mesto.id to vysledek.data) }
-                    is VysledekSite.Selhani -> if (prvniChyba == null) prvniChyba = vysledek.duvod
-                }
-            }
-            ovladani.update { it.copy(chyba = prvniChyba) }
-        } finally {
-            ovladani.update { it.copy(nacitaSe = false) }
         }
     }
 

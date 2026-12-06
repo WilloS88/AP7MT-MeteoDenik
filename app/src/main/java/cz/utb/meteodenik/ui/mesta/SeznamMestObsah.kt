@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.data.DuvodSelhani
 import cz.utb.meteodenik.model.Mesto
+import cz.utb.meteodenik.model.MestoSPocasim
 import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.StavPocasi
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
@@ -60,20 +61,12 @@ fun SeznamMestObsah(
         }
 
         if (stav.chyba != null) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(stav.chyba.textProUzivatele()),
-                    modifier = Modifier.weight(1f)
-                )
-                Button(onClick = onZkusitZnovu) {
-                    Text(stringResource(R.string.akce_zkusit_znovu))
-                }
-            }
+            ChybaObnovy(
+                chyba = stav.chyba,
+                zobrazujeStaraData = stav.zobrazujeStaraData,
+                onZkusitZnovu = onZkusitZnovu,
+                modifier = Modifier.padding(16.dp)
+            )
         }
 
         if (stav.mestaNactena && stav.mesta.isEmpty()) {

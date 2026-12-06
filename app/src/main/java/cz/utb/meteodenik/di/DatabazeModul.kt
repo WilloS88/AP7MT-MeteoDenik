@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.room.Room
 import cz.utb.meteodenik.data.local.MestoDao
 import cz.utb.meteodenik.data.local.MeteoDatabaze
+import cz.utb.meteodenik.data.local.ZaznamDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -25,4 +26,7 @@ object DatabazeModul {
 
     @Provides
     fun poskytniMestoDao(databaze: MeteoDatabaze): MestoDao = databaze.mestoDao()
+
+    @Provides
+    fun poskytniZaznamDao(databaze: MeteoDatabaze): ZaznamDao = databaze.zaznamDao()
 }

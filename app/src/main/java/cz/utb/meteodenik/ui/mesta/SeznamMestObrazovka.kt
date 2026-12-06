@@ -29,7 +29,7 @@ fun SeznamMestObrazovka(
             TopAppBar(
                 title = { Text(text = stringResource(R.string.mesta_titulek)) },
                 actions = {
-                    TextButton(onClick = { viewModel.obnov(vynutit = true) }) {
+                    TextButton(onClick = { viewModel.obnov() }) {
                         Text(stringResource(R.string.akce_obnovit))
                     }
                 },
@@ -42,7 +42,7 @@ fun SeznamMestObrazovka(
     ) { insety ->
         SeznamMestObsah(
             stav = stav,
-            onZkusitZnovu = { viewModel.obnov(vynutit = true) },
+            onZkusitZnovu = { viewModel.obnov() },
             onNazevZmenen = viewModel::zmenNazevNovehoMesta,
             onPridat = viewModel::pridejMesto,
             onSmazat = viewModel::smazMesto,

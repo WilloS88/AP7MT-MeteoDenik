@@ -24,6 +24,7 @@ import cz.utb.meteodenik.data.DuvodSelhani
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.StavPocasi
+import cz.utb.meteodenik.ui.mesta.ChybaObnovy
 import cz.utb.meteodenik.ui.mesta.popis
 import cz.utb.meteodenik.ui.mesta.textProUzivatele
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
@@ -40,7 +41,7 @@ fun DetailObrazovka(
 
     DetailObsah(
         stav = stav,
-        onZkusitZnovu = { viewModel.obnov(vynutit = true) },
+        onZkusitZnovu = { viewModel.obnov() },
         onZpet = onZpet
     )
 }
@@ -98,20 +99,12 @@ private fun DetailObsah(
                 }
 
                 if (stav.chyba != null) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(stav.chyba.textProUzivatele()),
-                            modifier = Modifier.weight(1f)
-                        )
-                        Button(onClick = onZkusitZnovu) {
-                            Text(stringResource(R.string.akce_zkusit_znovu))
-                        }
-                    }
+                    ChybaObnovy(
+                        chyba = stav.chyba,
+                        zobrazujeStaraData = stav.zobrazujeStaraData,
+                        onZkusitZnovu = onZkusitZnovu,
+                        modifier = Modifier.padding(top = 16.dp)
+                    )
                 }
 
                 Button(onClick = onZpet, modifier = Modifier.padding(top = 16.dp)) {

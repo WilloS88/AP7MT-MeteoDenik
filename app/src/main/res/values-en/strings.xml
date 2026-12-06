@@ -20,6 +20,7 @@
     <string name="chyba_serveru">The data provider is having problems. Please try again later.</string>
     <string name="chyba_neplatna_odpoved">The server sent an unexpected response. If you are on public Wi-Fi, sign in to it.</string>
     <string name="chyba_jina_site">The connection could not be completed.</string>
+    <string name="obnova_stara_data">Showing the last saved data.</string>
     <string name="akce_zkusit_znovu">Try again</string>
     <string name="akce_obnovit">Refresh</string>
     <string name="mesto_teplota_a_stav">%1$s · %2$s</string>
