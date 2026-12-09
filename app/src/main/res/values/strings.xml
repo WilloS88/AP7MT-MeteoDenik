@@ -72,4 +72,9 @@
     <string name="poloha_stav">Stav karty: %1$s</string>
     <string name="historie_nacti">Načti historii</string>
     <string name="historie_chyba">Chyba: %1$s</string>
+    <string name="uloha_naplanovat">Naplánovat historii</string>
+    <string name="uloha_hned">Hned</string>
+    <string name="uloha_zrusit">Zrušit</string>
+    <string name="uloha_stav">Stav úlohy: %1$s</string>
+    <string name="uloha_nenaplanovano">NENAPLÁNOVÁNO</string>
 </resources>

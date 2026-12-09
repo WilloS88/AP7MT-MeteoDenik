@@ -68,4 +68,9 @@
     <string name="poloha_stav">Card state: %1$s</string>
     <string name="historie_nacti">Load history</string>
     <string name="historie_chyba">Error: %1$s</string>
+    <string name="uloha_naplanovat">Schedule history</string>
+    <string name="uloha_hned">Now</string>
+    <string name="uloha_zrusit">Cancel</string>
+    <string name="uloha_stav">Task state: %1$s</string>
+    <string name="uloha_nenaplanovano">NOT SCHEDULED</string>
 </resources>
