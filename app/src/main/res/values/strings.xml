@@ -70,4 +70,6 @@
     <string name="poloha_souradnice">Šířka %1$.4f · délka %2$.4f</string>
     <string name="poloha_neznama">Poslední poloha zatím není známá.</string>
     <string name="poloha_stav">Stav karty: %1$s</string>
+    <string name="historie_nacti">Načti historii</string>
+    <string name="historie_chyba">Chyba: %1$s</string>
 </resources>

@@ -1,5 +1,6 @@
 package cz.utb.meteodenik.ui.mesta
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -40,17 +41,19 @@ fun SeznamMestObrazovka(
             )
         }
     ) { insety ->
-        SeznamMestObsah(
-            stav = stav,
-            onZkusitZnovu = { viewModel.obnov() },
-            onNazevZmenen = viewModel::zmenNazevNovehoMesta,
-            onPridat = viewModel::pridejMesto,
-            onSmazat = viewModel::smazMesto,
-            onMestoKliknuto = { id ->
-                viewModel.vyberMesto(id)
-                onMestoKliknuto(id)
-            },
-            modifier = Modifier.padding(insety)
-        )
+        Column(modifier = Modifier.padding(insety)) {
+            HistorieSekce()
+            SeznamMestObsah(
+                stav = stav,
+                onZkusitZnovu = { viewModel.obnov() },
+                onNazevZmenen = viewModel::zmenNazevNovehoMesta,
+                onPridat = viewModel::pridejMesto,
+                onSmazat = viewModel::smazMesto,
+                onMestoKliknuto = { id ->
+                    viewModel.vyberMesto(id)
+                    onMestoKliknuto(id)
+                }
+            )
+        }
     }
 }

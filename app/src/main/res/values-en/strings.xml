@@ -66,4 +66,6 @@
     <string name="poloha_souradnice">Latitude %1$.4f · longitude %2$.4f</string>
     <string name="poloha_neznama">The last location is not known yet.</string>
     <string name="poloha_stav">Card state: %1$s</string>
+    <string name="historie_nacti">Load history</string>
+    <string name="historie_chyba">Error: %1$s</string>
 </resources>
