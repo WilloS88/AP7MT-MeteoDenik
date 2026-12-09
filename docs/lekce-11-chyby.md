@@ -19,7 +19,7 @@ Každou chybu jsem vyvolal na emulátoru (Pixel 8, API 36). Úpravy kódu potře
 
 ## Obnovení po výpadku
 
-Po vypnutí letadlového režimu a klepnutí na „Zkusit znovu“ se data načetla a chybový řádek zmizel (`11-2-a-po-obnoveni-site.png`).
+Po vypnutí letadlového režimu a klepnutí na „Zkusit znovu“ se data načetla a chybový řádek zmizel.
 
 ## Co jsem při měření zjistil
 

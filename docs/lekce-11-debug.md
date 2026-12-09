@@ -23,4 +23,4 @@ Důležité upozornění: zadaný `nacti()` obaluje volání do `catch (e: Excep
 
 ## Stavy po opravě
 
-Opravená `RozbityViewModel` drží stav `Nacitam`, `Hotovo`, `Chyba`. Kolečko a data se tak nikdy neukážou zároveň. Bez sítě se zobrazí chybová obrazovka s tlačítkem „Zkusit znovu“ (`11-6-po-oprave-chyba.png`), po zapnutí sítě tlačítko data načte (`11-6-po-oprave-data.png`) a v Logcatu není žádná výjimka.
+Opravená `RozbityViewModel` drží stav `Nacitam`, `Hotovo`, `Chyba`. Kolečko a data se tak nikdy neukážou zároveň. Bez sítě se zobrazí chybová obrazovka s tlačítkem „Zkusit znovu“, po zapnutí sítě tlačítko data načte a v Logcatu není žádná výjimka.

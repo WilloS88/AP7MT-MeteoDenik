@@ -18,8 +18,6 @@ Všechny příznaky jsem nejdřív zopakoval na emulátoru (Pixel 8, API 36), pa
 - C: rozbalená Ostrava zůstane rozbalená i po smazání Zlína.
 - D: `Ctrl+F` na `Text("` v souboru nenajde nic.
 
-Snímky: `docs/lekce-07/7-6-pred-A-B.png`, `7-6-pred-C.png` (před opravou) a `7-6-po-oprave.png`.
-
 ## Bonus: architektonická vada
 
 I po opravě je celá obrazovka **jedna funkce, která stav drží i kreslí**. Proto ji nejde dát do `@Preview` se čtyřmi konkrétními městy, ani se seznamem v chybovém stavu: seznam si funkce vždy vytvoří sama uvnitř `remember`. Správně by měly být dvě funkce, stejně jako `MestaObrazovka` a `MestaObsah` v praktickém průchodu:
