@@ -8,6 +8,7 @@ import cz.utb.meteodenik.data.local.toEntity
 import cz.utb.meteodenik.data.remote.GeoApi
 import cz.utb.meteodenik.data.remote.MeteoApi
 import cz.utb.meteodenik.data.remote.toDomain
+import cz.utb.meteodenik.data.remote.toDomainNeboNull
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.model.MestoSPocasim
 import cz.utb.meteodenik.model.NalezeneMesto
@@ -53,7 +54,7 @@ class MeteoRepositoryImpl @Inject constructor(
 
     override suspend fun najdiMesta(dotaz: String): VysledekSite<List<NalezeneMesto>> =
         bezpecneVolani {
-            geoApi.najdiMesta(nazev = dotaz).results.map { it.toDomain() }
+            geoApi.najdiMesta(nazev = dotaz).results.mapNotNull { it.toDomainNeboNull() }
         }
 
     /** Stáhne aktuální počasí a jen při úspěchu ho zapíše do databáze. */
