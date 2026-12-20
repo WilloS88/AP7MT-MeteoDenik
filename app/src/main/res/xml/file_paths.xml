@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FileProvider smí zpřístupnit jen podsložku export/ v soukromém úložišti (filesDir),
+     nic jiného z dat aplikace. -->
+<paths>
+    <files-path
+        name="export"
+        path="export/" />
+</paths>

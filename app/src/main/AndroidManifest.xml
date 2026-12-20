@@ -34,6 +34,18 @@
             </intent-filter>
         </activity>
 
+        <!-- Cvičení 10.1: CSV z files/export/ dostane content:// adresu. Provider není
+             exportovaný; příjemce smí soubor číst jen díky dočasnému grantu v intentu. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <!-- WorkManager se inicializuje sám přes MeteoAplikace (Configuration.Provider
              s HiltWorkerFactory), výchozí inicializátor proto vypínáme. -->
         <provider

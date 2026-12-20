@@ -77,4 +77,7 @@
     <string name="uloha_zrusit">Zrušit</string>
     <string name="uloha_stav">Stav úlohy: %1$s</string>
     <string name="uloha_nenaplanovano">NENAPLÁNOVÁNO</string>
+    <string name="export_sdilet_popis">Sdílet deník jako soubor CSV</string>
+    <string name="export_vyber_aplikace">Poslat deník do…</string>
+    <string name="export_chyba">Soubor s deníkem se nepodařilo vytvořit.</string>
 </resources>

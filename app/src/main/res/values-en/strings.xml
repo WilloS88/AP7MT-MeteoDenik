@@ -73,4 +73,7 @@
     <string name="uloha_zrusit">Cancel</string>
     <string name="uloha_stav">Task state: %1$s</string>
     <string name="uloha_nenaplanovano">NOT SCHEDULED</string>
+    <string name="export_sdilet_popis">Share the diary as a CSV file</string>
+    <string name="export_vyber_aplikace">Send the diary to…</string>
+    <string name="export_chyba">The diary file could not be created.</string>
 </resources>
