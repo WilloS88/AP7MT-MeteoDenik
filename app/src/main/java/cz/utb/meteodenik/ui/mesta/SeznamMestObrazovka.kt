@@ -82,6 +82,7 @@ fun SeznamMestObrazovka(
         Column(modifier = Modifier.padding(insety)) {
             HistorieSekce()
             StavUlohySekce(nazevMesta = stav.mesta.firstOrNull()?.mesto?.nazev)
+            ProviderSekce()
             SeznamMestObsah(
                 stav = stav,
                 onZkusitZnovu = { viewModel.obnov() },

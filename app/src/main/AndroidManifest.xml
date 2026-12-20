@@ -46,6 +46,18 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- Cvičení 10.2: města pro ContentResolver. Čte je jen tato aplikace.
+             Ověřeno: adb shell content query - -uri content://cz.utb.meteodenik.provider/mesta
+             Error while accessing provider:cz.utb.meteodenik.provider
+             java.lang.SecurityException: Permission Denial: opening provider
+             cz.utb.meteodenik.sdileni.MestaProvider from (null) (pid=17786, uid=2000)
+             that is not exported from UID 10220
+             (v příkazu je "- -uri" kvůli XML, kde komentář nesmí obsahovat dvě pomlčky za sebou) -->
+        <provider
+            android:name=".sdileni.MestaProvider"
+            android:authorities="cz.utb.meteodenik.provider"
+            android:exported="false" />
+
         <!-- WorkManager se inicializuje sám přes MeteoAplikace (Configuration.Provider
              s HiltWorkerFactory), výchozí inicializátor proto vypínáme. -->
         <provider

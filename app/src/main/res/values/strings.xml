@@ -80,4 +80,10 @@
     <string name="export_sdilet_popis">Sdílet deník jako soubor CSV</string>
     <string name="export_vyber_aplikace">Poslat deník do…</string>
     <string name="export_chyba">Soubor s deníkem se nepodařilo vytvořit.</string>
+    <string name="provider_vsechna">Všechna města</string>
+    <string name="provider_mesto_2">Město č. 2</string>
+    <string name="provider_neznama">Neznámá cesta</string>
+    <string name="provider_radek">%1$d: %2$s (%3$.1f °C)</string>
+    <string name="provider_radek_bez_mereni">%1$d: %2$s (bez měření)</string>
+    <string name="provider_prazdno">Provider nevrátil žádné město.</string>
 </resources>

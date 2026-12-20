@@ -76,4 +76,10 @@
     <string name="export_sdilet_popis">Share the diary as a CSV file</string>
     <string name="export_vyber_aplikace">Send the diary to…</string>
     <string name="export_chyba">The diary file could not be created.</string>
+    <string name="provider_vsechna">All cities</string>
+    <string name="provider_mesto_2">City no. 2</string>
+    <string name="provider_neznama">Unknown path</string>
+    <string name="provider_radek">%1$d: %2$s (%3$.1f °C)</string>
+    <string name="provider_radek_bez_mereni">%1$d: %2$s (no measurement)</string>
+    <string name="provider_prazdno">The provider returned no city.</string>
 </resources>
