@@ -26,7 +26,7 @@ Merged Manifest je z release varianty (`app/build/intermediates/merged_manifest/
 |---|-----|-------|-----------|--------|------|
 | Z1 | Zálohy | `android:allowBackup="true"` (`AndroidManifest.xml:15`), `data_extraction_rules.xml` i `backup_rules.xml` jsou prázdné šablony. Do zálohy na Disk Google i při přenosu na nový telefon tak odchází databáze Room (`meteo.db`), DataStore i exportované CSV. | střední | `allowBackup="false"` a pravidla, která vyloučí všechny domény i z přenosu mezi zařízeními. | opraveno |
 | Z2 | Sdílené soubory | `file_paths.xml` zpřístupňuje jen `files/export/` (žádné `root-path` ani `path="."`), takže databáze se přes FileProvider ven nedostane. Exportované `meteodenik.csv` ale po sdílení zůstává ležet v `files/export/` (`CsvExport.kt:41`). Obsahuje jen názvy měst a teploty a každý export ho přepíše. | nízká | Mazat soubor po odeslání, nebo psát do `cacheDir`. | přijaté riziko |
-| Z3 | Šifrovaný přenos | Projekt nemá `network_security_config.xml`. Nešifrovaný HTTP dnes blokuje jen výchozí hodnota pro `targetSdk ≥ 28`; adresy v `SitModul.kt:23` jsou `https://`, ale pravidlo nikde výslovně není. | nízká | `res/xml/network_security_config.xml` s `cleartextTrafficPermitted="false"` a odkaz z manifestu. | k opravě |
+| Z3 | Šifrovaný přenos | Projekt nemá `network_security_config.xml`. Nešifrovaný HTTP dnes blokuje jen výchozí hodnota pro `targetSdk ≥ 28`; adresy v `SitModul.kt:23` jsou `https://`, ale pravidlo nikde výslovně není. | nízká | `res/xml/network_security_config.xml` s `cleartextTrafficPermitted="false"` a odkaz z manifestu. | opraveno |
 
 ## Co bych doplnil v produkci
 
