@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -6,6 +8,14 @@ plugins {
     alias(libs.plugins.room)
     alias(libs.plugins.hilt)
 }
+
+// Cvičení 13.2: klíč k API se čte z local.properties (je v .gitignore, do Gitu nejde).
+// Kdo si projekt naklonuje bez klíče, dostane prázdný řetězec a build projde.
+val lokalniVlastnosti = Properties().apply {
+    val soubor = rootProject.file("local.properties")
+    if (soubor.exists()) soubor.inputStream().use { load(it) }
+}
+val meteoApiKlic: String = lokalniVlastnosti.getProperty("meteoApiKlic").orEmpty()
 
 android {
     namespace = "cz.utb.meteodenik"
@@ -21,13 +31,20 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // V kódu jen BuildConfig.METEO_API_KLIC. Hodnota ale skončí v APK čitelná (viz AUDIT.md).
+        buildConfigField("String", "METEO_API_KLIC", "\"$meteoApiKlic\"")
     }
 
     buildTypes {
         release {
+            // R8: zmenšení a přejmenování tříd v release buildu (lekce 13).
             optimization {
-                enable = false
+                enable = true
             }
+            // Dočasně: release podepsaný ladicím klíčem, aby šel nainstalovat na emulátor.
+            // Vlastní keystore mimo repozitář přijde v lekci 14.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {

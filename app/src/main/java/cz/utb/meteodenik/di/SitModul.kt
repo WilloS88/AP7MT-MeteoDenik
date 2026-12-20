@@ -2,6 +2,7 @@ package cz.utb.meteodenik.di
 
 import cz.utb.meteodenik.BuildConfig
 import cz.utb.meteodenik.data.remote.GeoApi
+import cz.utb.meteodenik.data.remote.KlicInterceptor
 import cz.utb.meteodenik.data.remote.MeteoApi
 import dagger.Module
 import dagger.Provides
@@ -35,11 +36,14 @@ object SitModul {
     fun poskytniKlienta(): OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
+        .addInterceptor(KlicInterceptor(BuildConfig.METEO_API_KLIC))
         .apply {
             if (BuildConfig.DEBUG) {
                 addInterceptor(
                     HttpLoggingInterceptor().apply {
                         level = HttpLoggingInterceptor.Level.BODY
+                        // Klíč se do Logcatu nevypisuje ani v debug buildu (audit, bod 8).
+                        redactHeader(KlicInterceptor.HLAVICKA)
                     }
                 )
             }

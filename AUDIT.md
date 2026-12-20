@@ -28,6 +28,24 @@ Merged Manifest je z release varianty (`app/build/intermediates/merged_manifest/
 | Z2 | Sdílené soubory | `file_paths.xml` zpřístupňuje jen `files/export/` (žádné `root-path` ani `path="."`), takže databáze se přes FileProvider ven nedostane. Exportované `meteodenik.csv` ale po sdílení zůstává ležet v `files/export/` (`CsvExport.kt:41`). Obsahuje jen názvy měst a teploty a každý export ho přepíše. | nízká | Mazat soubor po odeslání, nebo psát do `cacheDir`. | přijaté riziko |
 | Z3 | Šifrovaný přenos | Projekt nemá `network_security_config.xml`. Nešifrovaný HTTP dnes blokuje jen výchozí hodnota pro `targetSdk ≥ 28`; adresy v `SitModul.kt:23` jsou `https://`, ale pravidlo nikde výslovně není. | nízká | `res/xml/network_security_config.xml` s `cleartextTrafficPermitted="false"` a odkaz z manifestu. | opraveno |
 
+## Klíč k API mimo Git (cvičení 13.2)
+
+Smyšlený klíč `meteoApiKlic=demo-neni-to-pravy-klic-1234567890` leží v `local.properties`, který je v `.gitignore`. Gradle ho načte do `BuildConfig.METEO_API_KLIC` (`app/build.gradle.kts`); když řádek chybí, dosadí prázdný řetězec a build projde i po čerstvém naklonování. `KlicInterceptor` ho posílá v hlavičce `X-MeteoDenik-Klic` a debugový síťový log ho maskuje (`redactHeader`). `git grep "demo-neni-to-pravy-klic"` v repozitáři nic nenajde.
+
+Release build se zapnutým R8 (`optimization { enable = true }`) jsem rozbalil a prohledal:
+
+```powershell
+Copy-Item app\build\outputs\apk\release\app-release.apk $env:TEMP\md.zip
+Expand-Archive $env:TEMP\md.zip $env:TEMP\md -Force
+Select-String -Path $env:TEMP\md\classes*.dex -Pattern "demo-neni-to-pravy-klic" -SimpleMatch -List
+```
+
+Výsledek: klíč je v `classes.dex` celý a čitelný.
+
+### Proč to stále není bezpečné
+
+`local.properties` chrání klíč jen před Gitem, ne před uživateli aplikace. Při buildu se hodnota zapíše jako řetězcová konstanta do `BuildConfig` a odtud do `classes.dex` v každém APK. R8 přejmenuje třídy a metody, ale řetězce nechává beze změny, protože je aplikace za běhu potřebuje. Kdokoli si APK stáhne, rozbalí ho jako ZIP a jedním hledáním klíč najde. Stejně snadno ho přečte z hlavičky požadavku přes proxy na vlastním telefonu. Šifrování klíče v aplikaci nepomůže, protože aplikace musí mít i dešifrovací klíč. Skutečné tajemství proto do aplikace nepatří vůbec: má ležet na vlastním serveru, který volá placené API sám (viz první bod níže). `buildConfigField` je vhodný jen pro hodnoty, které tajné nejsou, například adresu serveru nebo veřejný identifikátor.
+
 ## Co bych doplnil v produkci
 
 1. **Vlastní server mezi aplikací a poskytovatelem dat.** Případný placený klíč k API by ležel jen na serveru; aplikace by se ptala serveru, který může omezit počet dotazů a klíč kdykoli vyměnit bez nové verze aplikace.
